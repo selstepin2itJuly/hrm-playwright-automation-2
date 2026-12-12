@@ -2,37 +2,34 @@ package pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import pages.annotations.FindBy;
-import pages.AdminPage;
-import pages.MyInfoPage;
+import com.microsoft.playwright.options.AriaRole;
 import pages.base.BasePage;
 
 /**
  * Page object for the OrangeHRM dashboard (landing page after login).
- * Hosts the logout flow used by the login scenarios.
+ * Hosts the logout flow and the main side-menu navigation.
  */
 public class DashboardPage extends BasePage {
 
-    @FindBy("role=heading[name=\"Dashboard\"]")
-    private Locator dashboardHeading;
-
-    @FindBy("css=.oxd-userdropdown-tab")
-    private Locator userDropdown;
-
-    @FindBy("role=menuitem[name=\"Logout\"]")
-    private Locator logoutMenuItem;
-
-    @FindBy("text=My Info")
-    private Locator myInfoMenuItem;
-
-    @FindBy("text=Admin")
-    private Locator adminMenuItem;
-
-    @FindBy("text=PIM")
-    private Locator pimMenuItem;
+    private final Locator dashboardHeading;
+    private final Locator userDropdown;
+    private final Locator logoutMenuItem;
+    private final Locator myInfoMenuItem;
+    private final Locator adminMenuItem;
+    private final Locator pimMenuItem;
 
     public DashboardPage(Page page) {
         super(page);
+        this.dashboardHeading = page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Dashboard"));
+        this.userDropdown = page.locator(".oxd-userdropdown-tab");
+        this.logoutMenuItem = page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Logout"));
+        this.myInfoMenuItem = sideMenuLink("My Info");
+        this.adminMenuItem = sideMenuLink("Admin");
+        this.pimMenuItem = sideMenuLink("PIM");
+    }
+
+    private Locator sideMenuLink(String name) {
+        return page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(name).setExact(true));
     }
 
     /** Returns the Dashboard heading locator so tests can assert visibility. */

@@ -57,7 +57,7 @@ class LoginTest extends BaseTest {
         // Playwright assertion: login screen is displayed again after logout
         assertThat(page.getByRole(AriaRole.HEADING,
                 new Page.GetByRoleOptions().setName("Login"))).isVisible();
-
+        assertThat(page.getByRole(AriaRole.IMG, new Page.GetByRoleOptions().setName("company-branding"))).isVisible();
         log.info("TC End: loginSuccessful - PASSED");
     }
 
@@ -87,5 +87,38 @@ class LoginTest extends BaseTest {
         AllureUtils.attachScreenshot(page, "TC002 - Login unsuccessful (error message)");
 
         log.info("TC End: loginUnsuccessful - PASSED");
+    }
+    
+    @Test
+	@Tag("Sanity")
+    	@Tag("Regression")
+    	@Story("TC003 - Login with credentials from Excel")
+    	@Severity(SeverityLevel.CRITICAL)
+    	@DisplayName("TC003: Login with credentials from Excel")
+    void loginWithCredentialsFromExcel() {
+		log.info("TC Start: loginWithCredentialsFromExcel");
+		LoginPage loginPage = new LoginPage(page);
+
+		// Read credentials from Excel
+		String username = "Admin";//env.username();
+		String password = "admin123";//env.password();
+
+		Allure.step("1. Log in with credentials from Excel", () -> {
+			loginPage.loginWithCredentials(username, password);
+		});
+
+		loginPage.loginWithCredentials(username, password);
+		assertThat(page.getByRole(AriaRole.HEADING)).containsText("Dashboard");
+
+		// Step 2: verify login is successful - Playwright assertion for element state
+		Allure.step("2. Verify login is successful", () ->
+				assertThat(page.getByRole(AriaRole.HEADING)).isVisible());
+
+		// AssertJ for the non-element check (URL)
+		assertThat(page.url()).contains("/dashboard/index");
+
+		AllureUtils.attachScreenshot(page, "TC003 - Login with credentials from Excel (Dashboard)");
+
+		log.info("TC End: loginWithCredentialsFromExcel - PASSED");
     }
 }

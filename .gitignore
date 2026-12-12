@@ -3,3 +3,5 @@
 .project
 .settings/
 target/
+.vscode/
+pom-old1.xml

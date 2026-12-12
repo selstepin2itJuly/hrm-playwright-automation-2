@@ -3,10 +3,7 @@ package pages;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
-import pages.annotations.FindBy;
 import pages.base.BasePage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Page object for the PIM page (PIM Module).
@@ -14,19 +11,17 @@ import org.slf4j.LoggerFactory;
  */
 public class PIMPage extends BasePage {
 
-    private static final Logger log = LoggerFactory.getLogger(PIMPage.class);
-
-    @FindBy("role=heading[name=\"PIM\"]")
-    private Locator pimHeading;
-
-    @FindBy("role=button[name=\"Search\"]")
-    private Locator searchButton;
-
-    @FindBy("text=['Employment Status']")
-    private Locator employmentStatusDropdown;
+    private final Locator pimHeading;
+    private final Locator searchButton;
+    private final Locator employmentStatusDropdown;
 
     public PIMPage(Page page) {
         super(page);
+        this.pimHeading = page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("PIM"));
+        this.searchButton = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Search"));
+        this.employmentStatusDropdown = page.locator(".oxd-input-group")
+                .filter(new Locator.FilterOptions().setHasText("Employment Status"))
+                .locator(".oxd-select-text");
     }
 
     /** Returns the PIM heading locator for assertions. */
@@ -44,7 +39,7 @@ public class PIMPage extends BasePage {
     public void selectEmploymentStatus(String status) {
         log.info("Selecting employment status: {}", status);
         employmentStatusDropdown.click();
-        page.getByRole(AriaRole.LISTBOX, new Page.GetByRoleOptions().setName(status)).click();
+        page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName(status).setExact(true)).click();
     }
 
     /** Logs that we are on the PIM page. */

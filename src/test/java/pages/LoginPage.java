@@ -2,11 +2,10 @@ package pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import pages.annotations.FindBy;
+import com.microsoft.playwright.options.AriaRole;
 import pages.base.BasePage;
 
 /**
- * 
  * Page object for the OrangeHRM login screen.
  * Usage:
  * <pre>
@@ -16,20 +15,19 @@ import pages.base.BasePage;
  */
 public class LoginPage extends BasePage {
 
-    @FindBy("placeholder=Username")
-    private Locator usernameInput;
-
-    @FindBy("placeholder=Password")
-    private Locator passwordInput;
-
-    @FindBy("role=button[name='Login']")
-    private Locator loginButton;
-
-    @FindBy("role=alert")
-    private Locator errorAlert;
+    private final Locator usernameInput;
+    private final Locator passwordInput;
+    private final Locator loginButton;
+    private final Locator errorAlert;
+    private final Locator forgotPasswordLink;
 
     public LoginPage(Page page) {
         super(page);
+        this.usernameInput = page.getByPlaceholder("Username");
+        this.passwordInput = page.getByPlaceholder("Password");
+        this.loginButton = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Login"));
+        this.errorAlert = page.getByRole(AriaRole.ALERT);
+        this.forgotPasswordLink = page.getByText("Forgot your password?");
     }
 
     /** Enters the username (TC step: Enter username). */
@@ -57,7 +55,7 @@ public class LoginPage extends BasePage {
     public DashboardPage loginAsAndWait(String username, String password) {
         enterUsername(username);
         enterPassword(password);
-        loginButton.click();
+        clickLogin();
         page.waitForURL("**/dashboard/index");
         return new DashboardPage(page);
     }
@@ -78,7 +76,17 @@ public class LoginPage extends BasePage {
     /** Clicks the "Forgot your password?" link and returns a ForgotPasswordPage. */
     public ForgotPasswordPage forgotPassword() {
         log.info("Clicking Forgot your password link");
-        page.getByText("Forgot your password?").click();
+        forgotPasswordLink.click();
         return new ForgotPasswordPage(page);
     }
+    
+    public void loginWithCredentials(String username, String password) {
+    	page.navigate("https://opensource-demo.orangehrmlive.com/web/index.php/auth/login");
+        
+        
+        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Username")).fill(username);
+        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Password")).fill(password);
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Login")).click();
+        
+	}
 }
