@@ -41,7 +41,7 @@ public abstract class BaseTest {
         log.info("Test setup for environment: {}", env.name());
         playwright = Playwright.create();
         browser = playwright.chromium().launch(
-                new BrowserType.LaunchOptions().setHeadless(Boolean.getBoolean("headless")));
+                new BrowserType.LaunchOptions().setHeadless(true));
         context = browser.newContext();
 
         // Start Playwright trace capture (screenshots, snapshots, source, console)
