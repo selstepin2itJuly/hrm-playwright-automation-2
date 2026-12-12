@@ -2,10 +2,8 @@ package pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import pages.annotations.FindBy;
+import com.microsoft.playwright.options.AriaRole;
 import pages.base.BasePage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Page object for the Admin page (Admin Module).
@@ -13,16 +11,15 @@ import org.slf4j.LoggerFactory;
  */
 public class AdminPage extends BasePage {
 
-    private static final Logger log = LoggerFactory.getLogger(AdminPage.class);
-
-    @FindBy("role=heading[name='System Users']")
-    private Locator systemUsersHeading;
-
-    @FindBy("role=table")
-    private Locator userTable;
+    private final Locator systemUsersHeading;
+    private final Locator userTable;
+    private final Locator userRows;
 
     public AdminPage(Page page) {
         super(page);
+        this.systemUsersHeading = page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("System Users"));
+        this.userTable = page.getByRole(AriaRole.TABLE);
+        this.userRows = userTable.locator(".oxd-table-card").getByRole(AriaRole.ROW);
     }
 
     /** Returns the System Users heading locator for assertions. */
@@ -35,19 +32,16 @@ public class AdminPage extends BasePage {
         return userTable;
     }
 
-    /**
-     * Checks whether the given user name appears in the Admin table.
-     * Matches rows containing the user name text.
-     */
+    /** Checks whether the given user name appears in any row of the Admin table. */
     public boolean userExistsInTable(String userName) {
         log.info("Checking if user '{}' exists in Admin table", userName);
-        userTable.locator(".oxd-table-card").first().waitFor();
-        return userTable.locator(".oxd-table-card").locator("text=" + userName).count() > 0;
+        userRows.first().waitFor();
+        return userRows.filter(new Locator.FilterOptions().setHasText(userName)).count() > 0;
     }
 
     /** Returns the number of user rows in the Admin table. */
     public int userCountInTable() {
-        return userTable.locator(".oxd-table-card>[role='row']").count();
+        return userRows.count();
     }
 
     /** Logs that we are on the Admin page. */

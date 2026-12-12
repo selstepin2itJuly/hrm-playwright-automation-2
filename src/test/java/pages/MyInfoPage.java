@@ -2,10 +2,10 @@ package pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import pages.annotations.FindBy;
+import com.microsoft.playwright.options.AriaRole;
 import pages.base.BasePage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 /**
  * Page object for the My Info page (PIM > My Details).
@@ -13,46 +13,23 @@ import org.slf4j.LoggerFactory;
  */
 public class MyInfoPage extends BasePage {
 
-    private static final Logger log = LoggerFactory.getLogger(MyInfoPage.class);
+    /** My Info side-menu tabs, in display order. */
+    private static final List<String> MENU_ITEM_NAMES = List.of(
+            "Personal Details", "Contact Details", "Emergency Contacts", "Dependents",
+            "Immigration", "Job", "Salary", "Tax Exemptions", "Report-to",
+            "Qualifications", "Memberships");
 
-    @FindBy("role=heading[name=\"Personal Details\"]")
-    private Locator personalDetailsHeading;
-
-    @FindBy("role=link[name=\"Personal Details\"]")
-    private Locator personalDetailsMenuItem;
-
-    @FindBy("role=link[name=\"Contact Details\"]")
-    private Locator contactDetailsMenuItem;
-
-    @FindBy("role=link[name=\"Emergency Contacts\"]")
-    private Locator emergencyContactsMenuItem;
-
-    @FindBy("role=link[name=\"Dependents\"]")
-    private Locator dependentsMenuItem;
-
-    @FindBy("role=link[name=\"Immigration\"]")
-    private Locator immigrationMenuItem;
-
-    @FindBy("role=link[name=\"Job\"]")
-    private Locator jobMenuItem;
-
-    @FindBy("role=link[name=\"Salary\"]")
-    private Locator salaryMenuItem;
-
-    @FindBy("role=link[name=\"Tax Exemptions\"]")
-    private Locator taxExemptionsMenuItem;
-
-    @FindBy("role=link[name=\"Report-to\"]")
-    private Locator reportToMenuItem;
-
-    @FindBy("role=link[name=\"Qualifications\"]")
-    private Locator qualificationsMenuItem;
-
-    @FindBy("role=link[name=\"Memberships\"]")
-    private Locator membershipsMenuItem;
+    private final Locator personalDetailsHeading;
+    private final Locator[] menuItems;
 
     public MyInfoPage(Page page) {
         super(page);
+        this.personalDetailsHeading = page.getByRole(AriaRole.HEADING,
+                new Page.GetByRoleOptions().setName("Personal Details"));
+        this.menuItems = MENU_ITEM_NAMES.stream()
+                .map(name -> page.getByRole(AriaRole.LINK,
+                        new Page.GetByRoleOptions().setName(name).setExact(true)))
+                .toArray(Locator[]::new);
     }
 
     /** Returns the Personal Details heading locator for assertions. */
@@ -66,24 +43,12 @@ public class MyInfoPage extends BasePage {
      * Immigration, Job, Salary, Tax Exemptions, Report-to, Qualifications, Memberships.
      */
     public Locator[] myInfoMenuItems() {
-        return new Locator[] {
-            personalDetailsMenuItem,
-            contactDetailsMenuItem,
-            emergencyContactsMenuItem,
-            dependentsMenuItem,
-            immigrationMenuItem,
-            jobMenuItem,
-            salaryMenuItem,
-            taxExemptionsMenuItem,
-            reportToMenuItem,
-            qualificationsMenuItem,
-            membershipsMenuItem
-        };
+        return menuItems.clone();
     }
 
     /** Returns the count of My Info menu items. */
     public int myInfoMenuItemCount() {
-        return myInfoMenuItems().length;
+        return menuItems.length;
     }
 
     /** Logs that we are on the My Info page. */

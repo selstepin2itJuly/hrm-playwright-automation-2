@@ -2,10 +2,8 @@ package pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import pages.annotations.FindBy;
+import com.microsoft.playwright.options.AriaRole;
 import pages.base.BasePage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Page object for the Forgot Password screen.
@@ -13,19 +11,15 @@ import org.slf4j.LoggerFactory;
  */
 public class ForgotPasswordPage extends BasePage {
 
-    private static final Logger log = LoggerFactory.getLogger(ForgotPasswordPage.class);
-
-    @FindBy("role=button[name=\"Reset\"]")
-    private Locator resetButton;
-
-    @FindBy("text=Cancel")
-    private Locator cancelLink;
-
-    @FindBy("placeholder=Username")
-    private Locator usernameInput;
+    private final Locator resetButton;
+    private final Locator cancelButton;
+    private final Locator usernameInput;
 
     public ForgotPasswordPage(Page page) {
         super(page);
+        this.resetButton = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Reset Password"));
+        this.cancelButton = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Cancel"));
+        this.usernameInput = page.getByPlaceholder("Username");
     }
 
     /** Clicks the Reset button. */
@@ -34,10 +28,10 @@ public class ForgotPasswordPage extends BasePage {
         resetButton.click();
     }
 
-    /** Clicks the Cancel link. */
+    /** Clicks the Cancel button. */
     public void clickCancel() {
-        log.info("Clicking Cancel link");
-        cancelLink.click();
+        log.info("Clicking Cancel button");
+        cancelButton.click();
     }
 
     /** Enters a username into the input field. */
@@ -51,9 +45,9 @@ public class ForgotPasswordPage extends BasePage {
         return resetButton;
     }
 
-    /** Returns the Cancel link locator for assertions. */
+    /** Returns the Cancel button locator for assertions. */
     public Locator cancelLink() {
-        return cancelLink;
+        return cancelButton;
     }
 
     /** Returns the username input locator for assertions. */

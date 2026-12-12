@@ -47,8 +47,8 @@ class PIMTest extends BaseTest {
         Allure.step("2. Verify PIM page is displayed", () ->
                 assertThat(pimPage.pimHeading()).isVisible());
 
-        Allure.step("3. Select Full-time Contract in Employment status dropdown", () ->
-                pimPage.selectEmploymentStatus("Full-time Contract"));
+        Allure.step("3. Select Full-time Permanent in Employment status dropdown", () ->
+                pimPage.selectEmploymentStatus("Full-Time Permanent"));
 
         Allure.step("4. Click Search", () -> pimPage.clickSearch());
 
