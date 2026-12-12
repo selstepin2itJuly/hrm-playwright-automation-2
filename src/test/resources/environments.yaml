@@ -1,0 +1,14 @@
+dev:
+  url: https://opensource-demo.orangehrmlive.com/
+  username: Admin
+  password: admin123
+
+qa:
+  url: https://opensource-demo.orangehrmlive.com/
+  username: Admin
+  password: admin123
+
+sit:
+  url: https://opensource-demo.orangehrmlive.com/
+  username: Admin
+  password: admin123

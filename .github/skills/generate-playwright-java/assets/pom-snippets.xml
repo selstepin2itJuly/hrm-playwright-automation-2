@@ -1,0 +1,62 @@
+<!-- pom-snippets.xml — dependencies to add to pom.xml (inside <dependencies>)
+     before generating code that uses Allure annotations, JUnit 5 engine,
+     SLF4J logging output, or environments.yaml parsing. -->
+
+<!-- 1. Allure JUnit 5 integration (annotations, steps, attachments) -->
+<dependency>
+    <groupId>io.qameta.allure</groupId>
+    <artifactId>allure-junit5</artifactId>
+    <version>2.29.1</version>
+    <scope>test</scope>
+</dependency>
+
+<!-- 2. JUnit 5 engine (without it Surefire never discovers JUnit 5 tests;
+     the pom only declares junit-jupiter-api) -->
+<dependency>
+    <groupId>org.junit.jupiter</groupId>
+    <artifactId>junit-jupiter-engine</artifactId>
+    <version>6.1.3</version>
+    <scope>test</scope>
+</dependency>
+
+<!-- 2b. JUnit Platform launcher: REQUIRED - pins Surefire to a JUnit-6
+     compatible launcher (Surefire's default 1.x launcher cannot discover
+     JUnit 6 tests) -->
+<dependency>
+    <groupId>org.junit.platform</groupId>
+    <artifactId>junit-platform-launcher</artifactId>
+    <version>6.1.1</version>
+    <scope>test</scope>
+</dependency>
+
+<!-- 3. SLF4J binding (slf4j-api alone produces no log output) -->
+<dependency>
+    <groupId>ch.qos.logback</groupId>
+    <artifactId>logback-classic</artifactId>
+    <version>1.5.18</version>
+    <scope>test</scope>
+</dependency>
+
+<!-- 4. SnakeYAML (parsing environments.yaml) -->
+<dependency>
+    <groupId>org.yaml</groupId>
+    <artifactId>snakeyaml</artifactId>
+    <version>2.4</version>
+</dependency>
+
+<!-- Optional: Surefire config so JUnit 5 tests run and Allure results are
+     written to target/allure-results -->
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <version>3.5.4</version>
+            <configuration>
+                <systemPropertyVariables>
+                    <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+                </systemPropertyVariables>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>

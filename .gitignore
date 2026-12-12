@@ -1,0 +1,5 @@
+.allure/
+.classpath
+.project
+.settings/
+target/
